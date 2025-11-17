@@ -1,20 +1,24 @@
 const express = require('express');
-const bodyParser = require('body-parser');
-const cors = require('cors');
-const { v4: uuidv4 } = require('uuid');
-const routes = require('routes');
+const { createProxyMiddleware } = require('http-proxy-middleware');
+const morgan = require('morgan');
 
 const app = express();
-app.use(cors());
-app.use(bodyParser.json());
-app.use('/users', routes);
+app.use(morgan('dev'));
 
-app.get('/', (req, res) => res.send('Users Service is running'));
+// Proxy rules
+app.use('/products', createProxyMiddleware({
+    target: 'http://products-service:3002',
+    changeOrigin: true,
+    logger: console
+}));
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-    console.log(`Users Service is running on port ${PORT}`);
-});
+app.use('/users', createProxyMiddleware({
+    target: 'http://users-service:3001',
+    changeOrigin: true,
+    logger: console
+}));
 
-module.exports = app;   
+app.get('/', (req, res) => res.send('API Gateway OK'));
 
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => console.log(`API Gateway running on port ${PORT}`));

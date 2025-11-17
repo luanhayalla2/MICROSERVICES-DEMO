@@ -1,13 +1,12 @@
-const express = require('express');
-const bodyParser = require('body-parser');
-const cors = require('cors');
-const { v4: uuidv4 } = require('uuid');
-const routes = require('routes');
+import express from 'express';
+import bodyParser from 'body-parser';
+import cors from 'cors';
+import routes from './routes.js';
 
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
-app.use('/users', routes);
+app.use('/', routes);
 
 app.get('/', (req, res) => res.send('Users Service is running'));
 
@@ -16,5 +15,5 @@ app.listen(PORT, () => {
     console.log(`Users Service is running on port ${PORT}`);
 });
 
-module.exports = app;   
+export default app;
 

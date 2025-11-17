@@ -1,11 +1,11 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const controller = require('./controllers/usersController');
+import { createUser, listUsers, getUser, deleteUser } from './controllers/userControllers.js';
 
-router.post('/', controller.createUser);
-router.get('/', controller.listUsers);
-router.get('/:id', controller.getUser);
-router.delete('/:id', controller.deleteUser);
+router.post('/', createUser);
+router.get('/', listUsers);
+router.get('/:id', getUser);
+router.delete('/:id', deleteUser);
 
-module.exports = router;
+export default router;
 

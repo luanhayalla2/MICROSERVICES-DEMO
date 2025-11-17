@@ -1,105 +1,113 @@
-# Microservices Demo
+# Projeto de Demonstração de Microsserviços
 
-This project demonstrates a microservices architecture with three services: Gateway, Users Service, and Products Service.
+Este projeto é um exemplo de uma arquitetura de microsserviços, consistindo em um API Gateway e dois serviços: `users-service` e `products-service`.
 
-## Services
+## Arquitetura
 
-### Gateway
-The Gateway service acts as an API gateway, routing requests to the appropriate microservice.
+A arquitetura é composta pelos seguintes serviços:
 
-### Users Service
-The Users Service manages user-related operations.
+-   **API Gateway (`gateway`):** O ponto de entrada único para todas as requisições dos clientes. Ele encaminha as requisições para o serviço apropriado.
+-   **Serviço de Usuários (`users-service`):** Gerencia todas as operações relacionadas a usuários.
+-   **Serviço de Produtos (`products-service`):** Gerencia todas as operações relacionadas a produtos.
 
-### Products Service
-The Products Service manages product-related operations.
+O Gateway escuta na porta `8080` e encaminha as requisições para os serviços de acordo com o prefixo da URL:
+-   Requisições com prefixo `/users` são encaminhadas para o `users-service` (porta `3001`).
+-   Requisições com prefixo `/products` são encaminhadas para o `products-service` (porta `3002`).
 
-## Getting Started
+**Nota sobre o roteamento:** O gateway remove o prefixo da URL antes de encaminhar a requisição. Por exemplo, uma requisição para `/users/123` é encaminhada para o `users-service` como `/123`.
 
-### Prerequisites
-- Node.js
-- npm
+## Como Iniciar
 
-### Installation
+Você pode iniciar todos os serviços de uma vez usando o Docker Compose, ou pode executar cada serviço individualmente.
 
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd MICROSERVICES-DEMO
-   ```
+### Usando Docker Compose (Recomendado)
 
-2. Install dependencies for each service:
-   ```
-   # Gateway
-   cd gateway
-   npm install
+Este é o método mais simples para iniciar o ambiente.
 
-   # Users Service
-   cd ../users-service
-   npm install
+**Pré-requisitos:**
+-   Docker
+-   Docker Compose
 
-   # Products Service
-   cd ../products-service
-   npm install
-   ```
+**Instruções:**
 
-### Running the Services
+1.  Clone o repositório:
+    ```bash
+    git clone <URL_DO_REPOSITORIO>
+    cd MICROSERVICES-DEMO
+    ```
 
-1. Start the Users Service:
-   ```
-   cd users-service
-   npm start
-   ```
+2.  Execute o Docker Compose para construir as imagens e iniciar os contêineres:
+    ```bash
+    docker-compose up --build
+    ```
 
-2. Start the Products Service:
-   ```
-   cd products-service
-   npm start
-   ```
+    Os serviços estarão disponíveis nos seguintes endereços:
+    -   **Gateway:** `http://localhost:8080`
+    -   **Users Service (via Docker):** `http://localhost:3001`
+    -   **Products Service (via Docker):** `http://localhost:3002`
 
-3. Start the Gateway:
-   ```
-   cd gateway
-   npm start
-   ```
+### Executando os Serviços Individualmente
 
-## API Endpoints
+**Pré-requisitos:**
+-   Node.js
+-   npm
 
-### Gateway
-- Routes requests to Users and Products services.
+**Instruções:**
 
-### Users Service
-- `GET /users`: Get all users.
-- `GET /users/:id`: Get a user by ID.
-- `POST /users`: Create a new user.
-- `PUT /users/:id`: Update a user.
-- `DELETE /users/:id`: Delete a user.
+1.  Clone o repositório e instale as dependências para cada serviço:
+    ```bash
+    git clone <URL_DO_REPOSITORIO>
+    cd MICROSERVICES-DEMO
 
-### Products Service
-- `GET /products`: Get all products.
-- `GET /products/:id`: Get a product by ID.
-- `POST /products`: Create a new product.
-- `PUT /products/:id`: Update a product.
-- `DELETE /products/:id`: Delete a product.
+    # Instalar dependências para cada serviço
+    cd gateway && npm install && cd ..
+    cd users-service && npm install && cd ..
+    cd products-service && npm install && cd ..
+    ```
 
-## Development
+2.  Abra três terminais separados e inicie cada serviço:
 
-Each service can be run in development mode with nodemon for automatic restarts:
+    -   **Terminal 1: Users Service**
+        ```bash
+        cd users-service
+        npm start
+        ```
 
-```
+    -   **Terminal 2: Products Service**
+        ```bash
+        cd products-service
+        npm start
+        ```
+
+    -   **Terminal 3: Gateway**
+        ```bash
+        cd gateway
+        npm start
+        ```
+
+## Endpoints da API
+
+As requisições devem ser feitas através do Gateway (`http://localhost:8080`).
+
+### Serviço de Usuários (`/users`)
+
+-   `POST /users`: Cria um novo usuário.
+    -   **Corpo da Requisição:** `{ "name": "string", "email": "string" }`
+-   `GET /users`: Lista todos os usuários.
+-   `GET /users/:id`: Obtém um usuário pelo ID.
+-   `DELETE /users/:id`: Deleta um usuário pelo ID.
+
+### Serviço de Produtos (`/products`)
+
+-   `POST /products`: Cria um novo produto.
+    -   **Corpo da Requisição:** `{ "name": "string", "price": "number" }`
+-   `GET /products`: Lista todos os produtos.
+-   `GET /products/:id`: Obtém um produto pelo ID.
+-   `DELETE /products/:id`: Deleta um produto pelo ID.
+
+## Desenvolvimento
+
+Para executar qualquer um dos serviços em modo de desenvolvimento (com reinicialização automática ao salvar alterações), use o comando em seu respectivo diretório:
+```bash
 npm run dev
 ```
-
-## Docker
-
-Each service includes a Dockerfile for containerization.
-
-## Contributing
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make your changes.
-4. Submit a pull request.
-
-## License
-
-This project is licensed under the MIT License.
